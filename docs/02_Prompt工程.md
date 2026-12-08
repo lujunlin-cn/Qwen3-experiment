@@ -4,9 +4,8 @@
 
 ## 1. 目标
 
-研究 Prompt 能否改善 Qwen3-4B-Thinking-2507 对 Gravity、Equation
-Numeric、Bit Manipulation
-的求解能力。课程已经提供人类先验，学生不需要重新发现隐藏规则，而是研究如何在
+研究 Prompt 能否改善 Qwen3-0.6B 对 Numeral System、Gravity 和 Equation Numeric
+的求解能力。课程已经提供人类先验，学生可以研究如何在
 Prompt 中表达规则空间、约束和求解步骤。
 
 Prompt Engineering 是独立实验阶段。不能把后续 SFT 的教师轨迹提前混入
@@ -61,24 +60,17 @@ Query 运算符是否出现；执行 Deduce 或 Guess 策略；计算最终答�
 
 不得把标准答案写进 Prompt。不能将 Guess 题伪装成唯一可解的 Deduce 题。
 
-### Bit Manipulation
+### Numeral System
 
-提供 8-bit 位编号、Shift / Rotate
-定义、布尔操作、表达式优先级和允许的组合语法。
-
-建议步骤：解析输入输出字节；提取候选操作；组合候选表达式；使用全部示例验证；对
-Query 应用表达式；规范化 8-bit 输出。
-
-课程提供的是候选规则空间，不是当前题目的隐藏答案。
+P1 指定大写罗马数字格式。P3 再给出基础映射，引导模型结合题面示例，按位值组合出目标数字的规范写法。
 
 ## 5. 统一输出约定
 
--   关键中间结果采用固定标签。
--   不输出与求解无关的长篇解释。
--   最终答案使用 `\boxed{...}`。
--   Bit Manipulation 统一输出 8-bit 二进制或明确约定的整数格式。
--   Gravity 明确数值精度。
--   Equation Numeric 明确整数、负号和格式规则。
+P1–P5 都要求推理简洁，并用一个 `\boxed{...}` 标记最终答案。每道题只追加本题型的格式要求。
+
+-   Numeral System 使用大写罗马数字。
+-   Gravity 在框内填写以米为单位的十进制数值。
+-   Equation Numeric 保留结果字符串中的前导零、正负号和运算符前后缀。
 
 Qwen3 Thinking 的聊天模板由 Tokenizer
 统一处理。不要手工拼接未经验证的模型特殊 Token。
@@ -124,4 +116,4 @@ P0--P5 模板、三任务评测结果、错误案例、最佳 Prompt 及其适�
 
 ## 11. 本轮实现核对：答案提取策略
 
-Prompt 对照阶段记录 `official_nvidia_metric_v2` 版本，并采用 `strict_marker_first_prompt_eval` 提取策略：优先 `\boxed{}`、`<final>`/`<answer>`、明确答案标签和独立答案行；未标记 Thinking 文本中的数字不作为答案。这样可以把 Prompt 结构对输出格式的影响和模型“碰巧生成最后一个数字”区分开。每条 GPU 记录保留 `verifier_version`、截断状态和 Token 数；当前 GPU 评测仍为 `Not Run`。
+Prompt 对照阶段记录 `official_nvidia_metric_v3` 版本，并采用 `strict_marker_first_prompt_eval` 提取策略：优先 `\boxed{}`、`<final>`/`<answer>`、明确答案标签和独立答案行；未标记 Thinking 文本中的数字不作为答案。这样可以把 Prompt 结构对输出格式的影响和模型“碰巧生成最后一个数字”区分开。每条 GPU 记录保留 `verifier_version`、截断状态和 Token 数。
